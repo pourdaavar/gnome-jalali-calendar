@@ -63,6 +63,22 @@ export function adjacentDate(view, day, direction) {
 const gregorian = new Intl.DateTimeFormat('en-US', {
     month: 'long', year: 'numeric', timeZone: 'UTC',
 });
+export function formatPanelDate(date, format) {
+    const {year, month, day} = jalali(date);
+    const fields = {
+        M: gregorian.formatToParts(civilStamp(date)).find(part => part.type === 'month').value,
+        m: date.getMonth() + 1,
+        d: date.getDate(),
+        Y: date.getFullYear(),
+        jM: months[month - 1],
+        jm: digits(month),
+        jd: digits(day),
+        jY: digits(year),
+        '%': '%',
+    };
+    return format.replace(/%(j?[MmdY]|%)/g, (_, key) => fields[key]);
+}
+
 let hijri;
 let lunarDay;
 

@@ -19,7 +19,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 metadata = json.loads(Path('metadata.json').read_text())
-if metadata['uuid'] != 'jalali-calendar@pourdaavar.github.io' or metadata['shell-version'] != ['50']:
+if metadata['uuid'] != 'jalali-calendar@pourdaavar.github.io' or metadata['shell-version'] != ['48', '49', '50']:
     raise SystemExit('Unexpected extension UUID or untested GNOME version')
 schema = metadata['settings-schema']
 files = {'extension.js', 'calendar.js', 'prefs.js', 'stylesheet.css', 'metadata.json',

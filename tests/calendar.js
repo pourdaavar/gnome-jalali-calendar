@@ -1,4 +1,4 @@
-import {adjacentDate, buildPage, buildThreeDays, dayInView, digits, jalali, monthView, sameDay, shift} from '../calendar.js';
+import {adjacentDate, buildPage, buildThreeDays, dayInView, digits, formatPanelDate, jalali, monthView, sameDay, shift} from '../calendar.js';
 
 function check(condition, message) {
     if (!condition)
@@ -43,6 +43,11 @@ for (let i = 0; i < 1200; i++) {
 }
 
 const date = new Date(2026, 11, 20);
+check(formatPanelDate(date, '%M %d | %jM %jd') === 'December 20 | آذر ۲۹', 'mixed panel date');
+check(formatPanelDate(new Date(2025, 2, 21, 0, 1), '%Y/%m/%d | %jY/%jm/%jd') ===
+    '2025/3/21 | ۱۴۰۴/۱/۱', 'local Nowruz panel date');
+check(formatPanelDate(date, '%%M %x %jd %jd %') === '%M %x ۲۹ ۲۹ %', 'literal and repeated tokens');
+check(formatPanelDate(date, '') === '', 'empty format');
 const standard = buildPage(date);
 check(standard.lunar === null && standard.cells.every(c => c.lunar === null), 'hidden by default');
 const azar = buildPage(date, true);
