@@ -1,0 +1,44 @@
+name: Calendar CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+    outputs:
+      digest:
+        description: SHA-256 of the tested extension ZIP
+        value: ${{ jobs.package.outputs.digest }}
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    container: ubuntu:26.04
+    timeout-minutes: 15
+    outputs:
+      digest: ${{ steps.pack.outputs.digest }}
+    steps:
+      - name: Install GNOME Shell 50 tooling
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends ca-certificates git gnome-shell gjs libglib2.0-bin nodejs python3 tzdata
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Test and validate extension archive
+        id: pack
+        shell: bash
+        run: |
+          bash .github/package.sh
+          echo "digest=$(sha256sum dist/*.shell-extension.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: jalali-calendar
+          path: dist/*.shell-extension.zip
+          if-no-files-found: error
+          compression-level: 0

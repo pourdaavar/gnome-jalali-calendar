@@ -1,6 +1,18 @@
-# Jalali Calendar for GNOME Shell 50
+# Jalali Calendar for GNOME Shell
 
-The GNOME clock menu opens on the Jalali month. Weeks run from Saturday on the right to Friday on the left. Each day shows a large Persian date above a smaller Gregorian date. The calendar inherits the GNOME Shell font and uses the system accent color.
+View the Persian (Solar Hijri) calendar in the GNOME Shell 50 clock menu. Each day shows its Gregorian equivalent, with optional Qamary (civil Hijri) dates. All date conversions run locally.
+
+<p align="center">
+  <img src="docs/jalali-calendar.png" width="533" alt="GNOME clock menu showing آذر ۱۴۰۵ in dark mode, with Persian days above Gregorian dates and ۲۹ آذر outlined">
+</p>
+
+The month layout takes inspiration from [time.ir](https://www.time.ir/). This independent extension uses GNOME’s system colors and fonts. It does not fetch data from time.ir.
+
+[Installation](#build-and-install) · [Preferences](#preferences) · [Releases](https://github.com/pourdaavar/gnome-jalali-calendar/releases) · [Report an issue](https://github.com/pourdaavar/gnome-jalali-calendar/issues) · [Apache 2.0](LICENSE)
+
+## Using the calendar
+
+Weeks run from Saturday on the right to Friday on the left. The screenshot shows ۲۹ آذر ۱۴۰۵, which falls on December 20, 2026.
 
 - Use ماه قبل and ماه بعد on either side of امروز in the bottom row to move by Jalali month. A shorter month selects its last day when necessary.
 - Select a date to see its events below the grid. Muted dates take you to the adjacent month.
@@ -54,6 +66,26 @@ done
 ```
 
 For a desktop smoke test, check the two default headings, switch lunar dates on and off, select a day with a known event, then cross a month boundary. Check that six-week months fit without clipping. Return to today and disable the extension to verify the original calendar and heading return.
+
+## GitHub Actions
+
+Pull requests and pushes to `main` run Calendar CI. It tests four time zones, checks the JavaScript and schema, and compares every packaged file with its source. The run provides a downloadable `jalali-calendar` artifact. Run `bash .github/package.sh` locally with Bash, Node.js, Python 3, GJS, GNOME Shell 50 and GLib tools to build the same ZIP under `dist/`.
+
+A stable tag such as `v1.0.0` runs the same build and creates a GitHub Release with generated notes. A separate job can submit the identical ZIP to GNOME for review. Both jobs check the ZIP digest before publishing. Ordinary commits never publish.
+
+### Enable GNOME submission
+
+1. Review the [GNOME developer agreement](https://extensions.gnome.org/upload/) and [review guidelines](https://gjs.guide/extensions/review-guidelines/review-guidelines.html), including licensing and authorship. Confirm that the extension qualifies before enabling uploads.
+2. In GitHub **Settings → Environments**, create `gnome-extensions`. Restrict deployment to trusted release tags and protect tag creation with a repository ruleset. Add the environment secrets `GNOME_USERNAME` and `GNOME_PASSWORD` for your extensions.gnome.org account.
+3. Under **Settings → Secrets and variables → Actions → Variables**, set the **repository** variable `GNOME_ACCEPT_TOS` to `true` only if you authorize the CLI to accept the terms on each upload. Leave it unset for GitHub releases only. The workflow checks this before accessing the environment.
+4. After the workflow is on GitHub, tag the tested commit on main and push the tag. Choose a new version each time.
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The GNOME job submits for review. GNOME controls approval. If upload fails, check the website for a pending version before retrying. If no submission was received, use **Re-run failed jobs** to reuse the release artifact. Re-running all jobs would try to recreate the GitHub Release. Never put credentials in the repository.
 
 ## License
 

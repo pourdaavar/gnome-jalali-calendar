@@ -1,0 +1,67 @@
+name: Release calendar
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calendar-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: jalali-calendar
+      - name: Publish the tested ZIP to GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.build.outputs.digest }}
+        run: |
+          file=jalali-calendar@pourdaavar.github.io.shell-extension.zip
+          echo "$DIGEST  $file" | sha256sum --check -
+          gh release create "$GITHUB_REF_NAME" "$file" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+
+  submit:
+    needs: [build, release]
+    if: vars.GNOME_ACCEPT_TOS == 'true'
+    environment: gnome-extensions
+    runs-on: ubuntu-24.04
+    container: ubuntu:26.04
+    timeout-minutes: 15
+    steps:
+      - name: Install GNOME upload tool
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends ca-certificates gnome-shell
+      - uses: actions/download-artifact@v7
+        with:
+          name: jalali-calendar
+      - name: Submit to extensions.gnome.org for review
+        shell: bash
+        env:
+          DIGEST: ${{ needs.build.outputs.digest }}
+          GNOME_USERNAME: ${{ secrets.GNOME_USERNAME }}
+          GNOME_PASSWORD: ${{ secrets.GNOME_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${GNOME_USERNAME:?Missing GNOME_USERNAME}" "${GNOME_PASSWORD:?Missing GNOME_PASSWORD}"
+          file=jalali-calendar@pourdaavar.github.io.shell-extension.zip
+          echo "$DIGEST  $file" | sha256sum --check -
+          export XDG_CACHE_HOME="$(mktemp -d)"
+          trap 'rm -rf "$XDG_CACHE_HOME"' EXIT
+          printf '%s\n' "$GNOME_PASSWORD" | gnome-extensions upload --user="$GNOME_USERNAME" --password-file=- --accept-tos "$file"
