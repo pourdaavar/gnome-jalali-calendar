@@ -18,6 +18,8 @@ Log out and back in, then enable the extension.
 gnome-extensions enable jalali-calendar@pourdaavar.github.io
 ```
 
-Click the clock to open the calendar. To change the Persian font or show lunar dates, open **Extensions → Jalali Calendar → Settings**.
+Click the clock to open the calendar. Click the month name to switch between the full calendar and three-day view. Scroll up for the previous day or down for the next. The arrows move by month in the full calendar and by day in the three-day view.
+
+Change the Persian font or show lunar dates in **Extensions → Jalali Calendar → Settings**.
 
 Layout inspired by [time.ir](https://www.time.ir/) · [Apache 2.0](LICENSE)

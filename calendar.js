@@ -77,7 +77,7 @@ function monthRange(format, first, last) {
     return `${span} ${a.year}`;
 }
 
-export function buildPage(date, showLunar = false) {
+function prepareLunar(showLunar) {
     if (showLunar) {
         hijri ??= new Intl.DateTimeFormat('fa-IR-u-ca-islamic-civil', {
             month: 'long', year: 'numeric', timeZone: 'UTC',
@@ -86,6 +86,30 @@ export function buildPage(date, showLunar = false) {
             day: 'numeric', timeZone: 'UTC',
         });
     }
+}
+
+const shortDate = new Intl.DateTimeFormat('en-US', {
+    month: 'short', day: 'numeric', timeZone: 'UTC',
+});
+
+export function buildThreeDays(date, showLunar = false) {
+    prepareLunar(showLunar);
+    const cells = [-1, 0, 1].map(delta => {
+        const current = shift(date, delta);
+        const {day, month, year} = jalali(current);
+        return {
+            date: current,
+            primary: digits(day),
+            title: `${months[month - 1]} ${digits(year)}`,
+            gregorian: shortDate.format(civilStamp(current)),
+            lunar: showLunar ? lunarDay.format(civilStamp(current)) : null,
+        };
+    });
+    return {cells, title: cells[1].title};
+}
+
+export function buildPage(date, showLunar = false) {
+    prepareLunar(showLunar);
     const view = monthView(date);
     const {first, length, offset, month, year} = view;
     const last = shift(first, length - 1);

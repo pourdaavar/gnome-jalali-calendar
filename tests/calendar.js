@@ -1,4 +1,4 @@
-import {adjacentDate, buildPage, dayInView, digits, jalali, monthView, sameDay, shift} from '../calendar.js';
+import {adjacentDate, buildPage, buildThreeDays, dayInView, digits, jalali, monthView, sameDay, shift} from '../calendar.js';
 
 function check(condition, message) {
     if (!condition)
@@ -56,4 +56,21 @@ check(azar.cells.length === 35, 'five week Azar');
 const sunday = azar.cells[29];
 check(sunday.primary === '۲۹' && sunday.lunar === '۱۰' && sunday.gregorian === '20', 'reference cell');
 check(buildPage(new Date(2027, 0, 1)).gregorian === 'December 2026 – January 2027', 'year boundary');
-console.log('Passed 1,200 months and date fixtures');
+const strip = buildThreeDays(date);
+check(strip.cells.length === 3 && strip.title === azar.title, 'three-day heading');
+check(strip.cells.map(c => c.primary).join() === '۲۸,۲۹,۳۰', 'centered Persian dates');
+check(strip.cells.every(c => !c.lunar), 'lunar hidden on cards by default');
+check(buildThreeDays(date, true).cells[1].lunar === '۱۰', 'optional lunar card date');
+for (const year of [2025, 2026]) {
+    const nowruz = new Date(year, 2, 21);
+    const cards = buildThreeDays(nowruz).cells;
+    check(cards[0].primary === (year === 2025 ? '۳۰' : '۲۹'), 'last day of Esfand');
+    check(cards[1].primary === '۱' && cards[2].primary === '۲', 'start of Farvardin');
+    check(cards[0].title.startsWith('اسفند') && cards[1].title.startsWith('فروردین'), 'new year');
+}
+for (const day of [new Date(2026, 0, 1), new Date(2026, 2, 8), new Date(2026, 10, 1)]) {
+    const cards = buildThreeDays(day).cells;
+    check(cards.every((c, i) => sameDay(c.date, shift(day, i - 1))), 'local day sequence');
+    check(sameDay(buildThreeDays(cards[2].date).cells[0].date, day), 'move one day');
+}
+console.log('Passed 1,200 months and three-day view fixtures');

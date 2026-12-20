@@ -19,6 +19,14 @@ export default class JalaliPreferences extends ExtensionPreferences {
                 ? 'رنگ‌ها از تنظیمات سیستم گرفته می‌شوند.'
                 : 'The calendar follows your system colors.',
         });
+        const compact = new Adw.SwitchRow({
+            title: fa ? 'نمای سه‌روزه' : 'Three-day view',
+            subtitle: fa
+                ? 'روز انتخاب‌شده را بین روز قبل و روز بعد نشان می‌دهد.'
+                : 'Center the selected day between the previous and next days.',
+        });
+        settings.bind('three-day-view', compact, 'active', Gio.SettingsBindFlags.DEFAULT);
+        group.add(compact);
         const lunar = new Adw.SwitchRow({
             title: fa ? 'نمایش تاریخ هجری قمری' : 'Show Qamary (lunar) dates',
             subtitle: fa

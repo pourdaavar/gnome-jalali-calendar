@@ -1,6 +1,11 @@
 <schemalist>
   <schema id="org.gnome.shell.extensions.jalali-calendar"
           path="/org/gnome/shell/extensions/jalali-calendar/">
+    <key name="three-day-view" type="b">
+      <default>false</default>
+      <summary>Three-day view</summary>
+      <description>Center the selected date between the previous and next days.</description>
+    </key>
     <key name="show-lunar" type="b">
       <default>false</default>
       <summary>Show Qamary dates</summary>

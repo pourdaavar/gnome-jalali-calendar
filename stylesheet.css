@@ -1,70 +1,57 @@
-.jalali-panel {
-    width: 22em;
-    margin: 0.15em 0.2em 0.3em;
-    padding: 0.4em;
-    border-radius: 15px;
-    border: 1px solid st-transparentize(-st-accent-color, 0.75);
-    background-color: st-transparentize(-st-accent-color, 0.96);
+/* Use the Shell calendar and button styles for colors and interaction states. */
+.calendar.jalali-panel { width: 22em; }
+.calendar.jalali-compact { width: 19.5em; }
+
+.jalali-panel .calendar-month-header {
+    spacing: 0.22em;
+    margin-bottom: 0.18em;
 }
 
-.jalali-title {
-    font-size: 1.16em;
+.jalali-panel .calendar-month-header .jalali-month {
+    width: 9em;
+    padding: 0.22em 0.4em;
     font-weight: bold;
-}
-
-.jalali-arrow {
-    padding: 0.38em 0;
-    border-radius: 9px;
-    font-size: 0.88em;
-}
-
-.jalali-arrow:hover, .jalali-arrow:focus {
-    background-color: st-transparentize(-st-accent-color, 0.82);
 }
 
 .jalali-range { font-size: 0.86em; }
 .jalali-lunar { font-size: 0.82em; padding-top: 0.15em; }
+.jalali-sheet { margin-top: 0.35em; }
+.jalali-panel .calendar-day-heading { margin: 0; padding: 0.2em 0; }
 
-.jalali-sheet {
-    margin-top: 0.4em;
-    padding: 0.2em;
-    border-radius: 13px;
-    background-color: st-transparentize(-st-accent-color, 0.95);
-    spacing: 0.16em;
-}
-
-.jalali-week, .jalali-return {
-    background-color: -st-accent-color;
-    border-radius: 8px;
-    color: -st-accent-fg-color;
-    font-weight: bold;
-    padding: 0.22em 0;
-}
-
-/* Keep menu height stable when a sixth week is needed. */
+/* Keep the menu height stable when a sixth week is needed. */
 .jalali-body { height: 16.5em; }
-
-.jalali-cell {
+.calendar.jalali-panel .calendar-day.jalali-cell {
+    width: 2.6em;
+    height: 2.6em;
     margin: 1px;
-    border: 1px solid transparent;
-    border-radius: 9px;
+    padding: 0;
 }
 
 .jalali-number { font-size: 1.04em; font-weight: bold; }
-.jalali-secondary { font-size: 0.72em; }
-.jalali-friday {
-    background-color: st-transparentize(-st-accent-color, 0.88);
+.jalali-secondary { font-size: 0.72em; font-weight: normal; }
+.jalali-footer { margin-top: 0.4em; spacing: 0.32em; }
+.jalali-panel .button.jalali-return { padding: 0.25em 0; }
+.jalali-panel .button.jalali-strip-today { padding: 0 0.48em; font-size: 0.86em; }
+
+.jalali-panel .icon-button.jalali-step {
+    width: 1.75em;
+    height: 1.75em;
+    padding: 0;
+    border-radius: 5px;
 }
 
-.jalali-cell:hover, .jalali-cell:focus, .jalali-cell:selected {
-    background-color: st-transparentize(-st-accent-color, 0.74);
+.jalali-panel .jalali-step StIcon { icon-size: 1em; }
+
+.jalali-panel .button.jalali-card {
+    margin: 0.23em 0.12em;
+    padding: 0.18em 0;
+    border-radius: 8px;
+    font-weight: normal;
 }
 
-.jalali-cell:focus { border-color: -st-accent-color; }
-.jalali-cell.jalali-today { border-color: -st-accent-color; }
-.jalali-cell.jalali-today:selected { background-color: transparent; }
-
-.jalali-footer { margin-top: 0.4em; }
-.jalali-return { padding: 0.35em 0; }
-.jalali-return:hover, .jalali-return:focus { background-color: st-darken(-st-accent-color, 7%); }
-.jalali-return:active { background-color: st-darken(-st-accent-color, 15%); }
+.jalali-card-weekday { font-size: 0.82em; }
+.jalali-card .jalali-number { font-size: 1.15em; }
+.jalali-card .jalali-secondary { font-size: 0.82em; }
+.jalali-card.jalali-today { border: 1px solid -st-accent-color; }
+.jalali-panel .button.jalali-center { margin: 0 0.12em; }
+.jalali-center .jalali-number { font-size: 1.55em; }
