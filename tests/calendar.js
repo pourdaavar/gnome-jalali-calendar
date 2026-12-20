@@ -1,4 +1,4 @@
-import {adjacentDate, dayInView, digits, jalali, monthView, sameDay, shift} from '../calendar.js';
+import {adjacentDate, buildPage, dayInView, digits, jalali, monthView, sameDay, shift} from '../calendar.js';
 
 function check(condition, message) {
     if (!condition)
@@ -21,7 +21,13 @@ expectDate(adjacentDate(monthView(new Date(2025, 8, 22)), 31, 1), '1404/7/30');
 
 let first = new Date(2000, 2, 20);
 for (let i = 0; i < 1200; i++) {
-    const view = monthView(first);
+    const view = buildPage(first);
+    check([35, 42].includes(view.cells.length), 'week count');
+    for (const cell of view.cells) {
+        check(cell.primary === digits(jalali(cell.date).day), 'day ' + cell.date);
+        check(cell.friday === (cell.date.getDay() === 5), 'Friday');
+        check(cell.outside === !dayInView(view, cell.date), 'spillover');
+    }
     check(sameDay(view.first, first), 'month start ' + first);
     check(shift(first, -view.offset).getDay() === 6, 'Saturday start');
     check(view.offset + view.length <= 42, 'grid overflow');
@@ -35,4 +41,19 @@ for (let i = 0; i < 1200; i++) {
     check(sameDay(adjacentDate(monthView(next), 1, -1), first), 'back');
     first = next;
 }
+
+const date = new Date(2026, 11, 20);
+const standard = buildPage(date);
+check(standard.lunar === null && standard.cells.every(c => c.lunar === null), 'hidden by default');
+const azar = buildPage(date, true);
+check(JSON.stringify(buildPage(date, false)) === JSON.stringify(standard), 'toggle off');
+check(azar.cells.every((c, i) => c.lunar && c.gregorian === standard.cells[i].gregorian &&
+    c.primary === standard.cells[i].primary), 'lunar dates preserve other calendars');
+check(azar.title === 'آذر ۱۴۰۵', 'Azar title');
+check(azar.gregorian === 'November – December 2026', 'Gregorian range');
+check(azar.lunar === 'جمادی‌الثانی – رجب ۱۴۴۸', 'Hijri range');
+check(azar.cells.length === 35, 'five week Azar');
+const sunday = azar.cells[29];
+check(sunday.primary === '۲۹' && sunday.lunar === '۱۰' && sunday.gregorian === '20', 'reference cell');
+check(buildPage(new Date(2027, 0, 1)).gregorian === 'December 2026 – January 2027', 'year boundary');
 console.log('Passed 1,200 months and date fixtures');

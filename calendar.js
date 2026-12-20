@@ -59,3 +59,55 @@ export function adjacentDate(view, day, direction) {
     const target = monthView(boundary);
     return shift(target.first, Math.min(day, target.length) - 1);
 }
+
+const gregorian = new Intl.DateTimeFormat('en-US', {
+    month: 'long', year: 'numeric', timeZone: 'UTC',
+});
+let hijri;
+let lunarDay;
+
+function monthRange(format, first, last) {
+    const parts = date => Object.fromEntries(
+        format.formatToParts(civilStamp(date)).map(({type, value}) => [type, value]));
+    const a = parts(first);
+    const b = parts(last);
+    if (a.year !== b.year)
+        return `${a.month} ${a.year} – ${b.month} ${b.year}`;
+    const span = a.month === b.month ? a.month : `${a.month} – ${b.month}`;
+    return `${span} ${a.year}`;
+}
+
+export function buildPage(date, showLunar = false) {
+    if (showLunar) {
+        hijri ??= new Intl.DateTimeFormat('fa-IR-u-ca-islamic-civil', {
+            month: 'long', year: 'numeric', timeZone: 'UTC',
+        });
+        lunarDay ??= new Intl.DateTimeFormat('fa-IR-u-ca-islamic-civil', {
+            day: 'numeric', timeZone: 'UTC',
+        });
+    }
+    const view = monthView(date);
+    const {first, length, offset, month, year} = view;
+    const last = shift(first, length - 1);
+    const count = offset + length > 35 ? 42 : 35;
+    const previous = offset ? jalali(shift(first, -1)).day : 0;
+    const cells = Array.from({length: count}, (_, i) => {
+        const n = i - offset + 1;
+        const current = shift(first, n - 1);
+        const number = n < 1 ? previous + n : n > length ? n - length : n;
+        return {
+            date: current,
+            primary: digits(number),
+            gregorian: String(current.getDate()).padStart(2, '0'),
+            lunar: showLunar ? lunarDay.format(civilStamp(current)) : null,
+            outside: n < 1 || n > length,
+            friday: i % 7 === 6,
+        };
+    });
+    return {
+        ...view, cells,
+        title: `${months[month - 1]} ${digits(year)}`,
+        gregorian: monthRange(gregorian, first, last),
+        lunar: showLunar ? monthRange(hijri, first, last) : null,
+    };
+}
