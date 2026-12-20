@@ -1,0 +1,7 @@
+{
+  "uuid": "jalali-calendar@pourdaavar.github.io",
+  "name": "Jalali Calendar",
+  "description": "Switch between Jalali and Gregorian months in the GNOME clock menu.",
+  "shell-version": ["50"],
+  "version": 1
+}
