@@ -4,7 +4,7 @@ import St from 'gi://St';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {adjacentDate, buildPage, buildThreeDays, dayInView, sameDay, shift} from './calendar.js';
+import {adjacentDate, buildPage, buildThreeDays, dayInView, formatPanelDate, sameDay, shift} from './calendar.js';
 
 const weekdays = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
 const vertical = Clutter.Orientation.VERTICAL;
@@ -40,13 +40,17 @@ export default class JalaliCalendar extends Extension {
         this._root.connect('scroll-event', (_, event) => this._scroll(event));
         this._build();
         const column = this._native.get_parent();
-        // GNOME 50 measures only the actors on this list for the menu width.
+        // GNOME Shell measures only the actors on this list for the menu width.
         this._measured = column.layout_manager._colActors;
         this._measured.push(this._root);
         column.insert_child_above(this._root, this._native);
         this._visibility = [menu._date.visible, this._native.visible];
         menu._date.hide();
         this._native.hide();
+
+        this._originalTimeOnly = menu._clock.time_only;
+        this._formatChanged = this._settings.connect('changed::panel-date-format', () => this._setFormat());
+        this._setFormat();
 
         this._viewChanged = this._settings.connect('changed::three-day-view', () => {
             const focused = this._monthButton.has_key_focus();
@@ -77,6 +81,34 @@ export default class JalaliCalendar extends Extension {
                 this._sync();
         });
         this._sync();
+    }
+
+    _setFormat() {
+        this._restoreClock();
+        const format = this._settings.get_string('panel-date-format');
+        if (!format.trim())
+            return;
+
+        const clock = this._menu._clock;
+        clock.time_only = true;
+        const update = () => {
+            const date = formatPanelDate(new Date(), format);
+            // Isolate the mixed-direction date from the localized time.
+            this._menu._clockDisplay.text = `\u2066${date}\u2069 \u2068${clock.clock}\u2069`;
+        };
+        // Run after Shell's binding writes the native time to the label.
+        this._clockChanged = clock.connect_after('notify::clock', update);
+        update();
+    }
+
+    _restoreClock() {
+        if (!this._clockChanged)
+            return;
+        const clock = this._menu._clock;
+        clock.disconnect(this._clockChanged);
+        this._clockChanged = null;
+        clock.time_only = this._originalTimeOnly;
+        this._menu._clockDisplay.text = clock.clock;
     }
 
     _scroll(event) {
@@ -322,6 +354,8 @@ export default class JalaliCalendar extends Extension {
     }
 
     disable() {
+        this._settings.disconnect(this._formatChanged);
+        this._restoreClock();
         this._settings.disconnect(this._viewChanged);
         this._settings.disconnect(this._fontChanged);
         this._settings.disconnect(this._changed);

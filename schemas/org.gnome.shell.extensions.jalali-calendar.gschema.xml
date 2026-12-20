@@ -1,6 +1,11 @@
 <schemalist>
   <schema id="org.gnome.shell.extensions.jalali-calendar"
           path="/org/gnome/shell/extensions/jalali-calendar/">
+    <key name="panel-date-format" type="s">
+      <default>'%M %d | %jM %jd'</default>
+      <summary>Panel date format</summary>
+      <description>Use %M, %m, %d and %Y for Gregorian dates or prefix with j for Jalali dates. Leave empty for the system clock.</description>
+    </key>
     <key name="three-day-view" type="b">
       <default>false</default>
       <summary>Three-day view</summary>

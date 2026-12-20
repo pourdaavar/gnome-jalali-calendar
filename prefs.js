@@ -19,6 +19,19 @@ export default class JalaliPreferences extends ExtensionPreferences {
                 ? 'رنگ‌ها از تنظیمات سیستم گرفته می‌شوند.'
                 : 'The calendar follows your system colors.',
         });
+        const format = new Adw.EntryRow({
+            title: fa ? 'قالب تاریخ نوار بالا' : 'Top bar date format',
+        });
+        format.set_direction(Gtk.TextDirection.LTR);
+        settings.bind('panel-date-format', format, 'text', Gio.SettingsBindFlags.DEFAULT);
+        group.add(format);
+        const help = new Adw.ActionRow({
+            title: fa ? 'راهنمای قالب تاریخ' : 'Date format guide',
+            subtitle: fa
+                ? 'میلادی ⁦%M⁩ نام ماه، ⁦%m⁩ شمارهٔ ماه، ⁦%d⁩ روز، ⁦%Y⁩ سال\nشمسی ⁦%jM %jm %jd %jY⁩ به همین ترتیب\nبرای نمایش ساعت سیستم، کادر را خالی بگذارید.'
+                : 'Gregorian  %M month name, %m month number, %d day, %Y year\nJalali  %jM, %jm, %jd, %jY in the same order\nLeave blank for the system clock.',
+        });
+        group.add(help);
         const compact = new Adw.SwitchRow({
             title: fa ? 'نمای سه‌روزه' : 'Three-day view',
             subtitle: fa
