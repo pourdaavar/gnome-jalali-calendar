@@ -69,23 +69,23 @@ For a desktop smoke test, check the two default headings, switch lunar dates on 
 
 ## GitHub Actions
 
-Pull requests and pushes to `main` run Calendar CI. It tests four time zones, checks the JavaScript and schema, and compares every packaged file with its source. The run provides a downloadable `jalali-calendar` artifact. Run `bash .github/package.sh` locally with Bash, Node.js, Python 3, GJS, GNOME Shell 50 and GLib tools to build the same ZIP under `dist/`.
+Pull requests run Calendar CI without publishing. Pushes to `main` that change the extension, schema, license or release workflow run **Release calendar**. Documentation-only changes do not publish.
 
-A stable tag such as `v1.0.0` runs the same build and creates a GitHub Release with generated notes. A separate job can submit the identical ZIP to GNOME for review. Both jobs check the ZIP digest before publishing. Ordinary commits never publish.
+The workflow runs tests in four time zones, checks the JavaScript and schema, and validates the package. It creates a GitHub Release tagged `calendar-<short SHA>` at the tested commit, then submits the same ZIP to GNOME for review. Both publishing jobs verify its digest. GNOME decides whether to approve the submission.
 
-### Enable GNOME submission
+### One-time setup
 
-1. Review the [GNOME developer agreement](https://extensions.gnome.org/upload/) and [review guidelines](https://gjs.guide/extensions/review-guidelines/review-guidelines.html), including licensing and authorship. Confirm that the extension qualifies before enabling uploads.
-2. In GitHub **Settings → Environments**, create `gnome-extensions`. Restrict deployment to trusted release tags and protect tag creation with a repository ruleset. Add the environment secrets `GNOME_USERNAME` and `GNOME_PASSWORD` for your extensions.gnome.org account.
-3. Under **Settings → Secrets and variables → Actions → Variables**, set the **repository** variable `GNOME_ACCEPT_TOS` to `true` only if you authorize the CLI to accept the terms on each upload. Leave it unset for GitHub releases only. The workflow checks this before accessing the environment.
-4. After the workflow is on GitHub, tag the tested commit on main and push the tag. Choose a new version each time.
+Review the [GNOME developer agreement](https://extensions.gnome.org/upload/) and [review guidelines](https://gjs.guide/extensions/review-guidelines/review-guidelines.html), including licensing and authorship. If the extension qualifies and you authorize automatic uploads, run the following locally with the GitHub CLI signed in.
 
 ```sh
-git tag v1.0.0
-git push origin v1.0.0
+bash .github/setup-gnome.sh
 ```
 
-The GNOME job submits for review. GNOME controls approval. If upload fails, check the website for a pending version before retrying. If no submission was received, use **Re-run failed jobs** to reuse the release artifact. Re-running all jobs would try to recreate the GitHub Release. Never put credentials in the repository.
+The script prompts for the GNOME Extensions username and password, stores them as GitHub environment secrets `GNOME_USERNAME` and `GNOME_PASSWORD` in `gnome-extensions`, and sets the repository variable `GNOME_ACCEPT_TOS=true`. Keep credentials out of Git. Restrict this environment to the `main` branch in GitHub settings. If you previously limited it to release tags, change that rule to allow `main`.
+
+The first push of the release workflow triggers submission. Use **Actions → Release calendar → Run workflow** on main to publish a commit without a release. For an existing release with a failed submission, check GNOME for a pending upload before choosing **Re-run failed jobs**. A fresh run for the same commit stops at the existing GitHub Release to avoid a duplicate upload.
+
+For a local package without publishing, run `bash .github/package.sh` with Bash, Node.js, Python 3, GJS, GNOME Shell 50 and GLib tools. The ZIP goes into `dist/`.
 
 ## License
 

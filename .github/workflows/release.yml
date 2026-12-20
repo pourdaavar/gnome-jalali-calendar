@@ -2,7 +2,17 @@ name: Release calendar
 
 on:
   push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    branches: [main]
+    paths:
+      - extension.js
+      - calendar.js
+      - prefs.js
+      - metadata.json
+      - stylesheet.css
+      - schemas/**.gschema.xml
+      - LICENSE
+      - .github/workflows/release.yml
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,6 +23,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/ci.yml
 
   release:
@@ -32,16 +43,26 @@ jobs:
         run: |
           file=jalali-calendar@pourdaavar.github.io.shell-extension.zip
           echo "$DIGEST  $file" | sha256sum --check -
-          gh release create "$GITHUB_REF_NAME" "$file" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          tag="calendar-${GITHUB_SHA:0:12}"
+          gh release create "$tag" "$file" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes
 
   submit:
     needs: [build, release]
-    if: vars.GNOME_ACCEPT_TOS == 'true'
     environment: gnome-extensions
     runs-on: ubuntu-24.04
     container: ubuntu:26.04
     timeout-minutes: 15
     steps:
+      - name: Check GNOME submission configuration
+        env:
+          ACCEPT_TOS: ${{ vars.GNOME_ACCEPT_TOS }}
+          HAS_USER: ${{ secrets.GNOME_USERNAME != '' }}
+          HAS_PASSWORD: ${{ secrets.GNOME_PASSWORD != '' }}
+        run: |
+          if [ "$ACCEPT_TOS" != true ] || [ "$HAS_USER" != true ] || [ "$HAS_PASSWORD" != true ]; then
+            echo '::error::Run bash .github/setup-gnome.sh to configure GNOME_USERNAME, GNOME_PASSWORD and GNOME_ACCEPT_TOS. Then re-run failed jobs.'
+            exit 1
+          fi
       - name: Install GNOME upload tool
         env:
           DEBIAN_FRONTEND: noninteractive
@@ -65,3 +86,4 @@ jobs:
           export XDG_CACHE_HOME="$(mktemp -d)"
           trap 'rm -rf "$XDG_CACHE_HOME"' EXIT
           printf '%s\n' "$GNOME_PASSWORD" | gnome-extensions upload --user="$GNOME_USERNAME" --password-file=- --accept-tos "$file"
+          echo "Submitted $GITHUB_SHA to GNOME Extensions for review." >> "$GITHUB_STEP_SUMMARY"
