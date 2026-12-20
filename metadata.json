@@ -3,6 +3,7 @@
   "name": "Jalali Calendar",
   "description": "View Jalali (Persian) dates in the GNOME clock menu alongside Gregorian dates. Browse months from Saturday to Friday, select a day to see its events, and choose a Persian font or enable Qamary (civil Hijri) dates in Preferences.",
   "shell-version": ["48", "49", "50"],
+  "gettext-domain": "jalali-calendar@pourdaavar.github.io",
   "settings-schema": "org.gnome.shell.extensions.jalali-calendar",
   "url": "https://github.com/pourdaavar/gnome-jalali-calendar"
 }

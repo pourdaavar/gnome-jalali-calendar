@@ -1,0 +1,59 @@
+# Persian translations for Jalali Calendar.
+# Distributed under the same license as the extension.
+msgid ""
+msgstr ""
+"Project-Id-Version: Jalali Calendar\n"
+"Language: fa\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"MIME-Version: 1.0\n"
+
+msgid "Calendar"
+msgstr "تقویم"
+
+msgid "Date display"
+msgstr "نمایش تاریخ"
+
+msgid "The calendar follows your system colors."
+msgstr "رنگ‌ها از تنظیمات سیستم گرفته می‌شوند."
+
+msgid "Top bar date format"
+msgstr "قالب تاریخ نوار بالا"
+
+msgid "Date format guide"
+msgstr "راهنمای قالب تاریخ"
+
+#, no-javascript-format
+msgid "Gregorian  %M month name, %m month number, %d day, %Y year"
+msgstr "میلادی ⁦%M⁩ نام ماه، ⁦%m⁩ شمارهٔ ماه، ⁦%d⁩ روز، ⁦%Y⁩ سال"
+
+#, no-javascript-format
+msgid "Jalali  %jM, %jm, %jd, %jY in the same order"
+msgstr "شمسی ⁦%jM %jm %jd %jY⁩ به همین ترتیب"
+
+msgid "Leave blank for the system clock."
+msgstr "برای نمایش ساعت سیستم، کادر را خالی بگذارید."
+
+msgid "Three-day view"
+msgstr "نمای سه‌روزه"
+
+msgid "Center the selected day between the previous and next days."
+msgstr "روز انتخاب‌شده را بین روز قبل و روز بعد نشان می‌دهد."
+
+msgid "Show Qamary (lunar) dates"
+msgstr "نمایش تاریخ هجری قمری"
+
+msgid "Show civil Hijri months in the header and lunar days beside Gregorian days."
+msgstr "نام ماه‌های قمری و شمارهٔ روز قمری را کنار تاریخ میلادی نشان می‌دهد."
+
+msgid "Persian font"
+msgstr "قلم فارسی"
+
+msgid "Restore system font"
+msgstr "بازگشت به قلم سیستم"
+
+msgid "Persian text and digits only"
+msgstr "فقط برای متن و ارقام فارسی"
+
+msgid "System default"
+msgstr "قلم سیستم"

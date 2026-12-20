@@ -1,55 +1,49 @@
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
-import Gtk from 'gi://Gtk?version=4.0';
+import Gtk from 'gi://Gtk';
 import Pango from 'gi://Pango';
-import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 export default class JalaliPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
-        const fa = GLib.get_language_names()[0].startsWith('fa');
         const page = new Adw.PreferencesPage({
-            title: fa ? 'تقویم' : 'Calendar',
+            title: _('Calendar'),
             icon_name: 'x-office-calendar-symbolic',
         });
         const group = new Adw.PreferencesGroup({
-            title: fa ? 'نمایش تاریخ' : 'Date display',
-            description: fa
-                ? 'رنگ‌ها از تنظیمات سیستم گرفته می‌شوند.'
-                : 'The calendar follows your system colors.',
+            title: _('Date display'),
+            description: _('The calendar follows your system colors.'),
         });
         const format = new Adw.EntryRow({
-            title: fa ? 'قالب تاریخ نوار بالا' : 'Top bar date format',
+            title: _('Top bar date format'),
         });
-        format.set_direction(Gtk.TextDirection.LTR);
         settings.bind('panel-date-format', format, 'text', Gio.SettingsBindFlags.DEFAULT);
         group.add(format);
         const help = new Adw.ActionRow({
-            title: fa ? 'راهنمای قالب تاریخ' : 'Date format guide',
-            subtitle: fa
-                ? 'میلادی ⁦%M⁩ نام ماه، ⁦%m⁩ شمارهٔ ماه، ⁦%d⁩ روز، ⁦%Y⁩ سال\nشمسی ⁦%jM %jm %jd %jY⁩ به همین ترتیب\nبرای نمایش ساعت سیستم، کادر را خالی بگذارید.'
-                : 'Gregorian  %M month name, %m month number, %d day, %Y year\nJalali  %jM, %jm, %jd, %jY in the same order\nLeave blank for the system clock.',
+            title: _('Date format guide'),
+            subtitle: [
+                // Translators: Keep the percent-prefixed date tokens unchanged.
+                _('Gregorian  %M month name, %m month number, %d day, %Y year'),
+                _('Jalali  %jM, %jm, %jd, %jY in the same order'),
+                _('Leave blank for the system clock.'),
+            ].join('\n'),
         });
         group.add(help);
         const compact = new Adw.SwitchRow({
-            title: fa ? 'نمای سه‌روزه' : 'Three-day view',
-            subtitle: fa
-                ? 'روز انتخاب‌شده را بین روز قبل و روز بعد نشان می‌دهد.'
-                : 'Center the selected day between the previous and next days.',
+            title: _('Three-day view'),
+            subtitle: _('Center the selected day between the previous and next days.'),
         });
         settings.bind('three-day-view', compact, 'active', Gio.SettingsBindFlags.DEFAULT);
         group.add(compact);
         const lunar = new Adw.SwitchRow({
-            title: fa ? 'نمایش تاریخ هجری قمری' : 'Show Qamary (lunar) dates',
-            subtitle: fa
-                ? 'نام ماه‌های قمری و شمارهٔ روز قمری را کنار تاریخ میلادی نشان می‌دهد.'
-                : 'Show civil Hijri months in the header and lunar days beside Gregorian days.',
+            title: _('Show Qamary (lunar) dates'),
+            subtitle: _('Show civil Hijri months in the header and lunar days beside Gregorian days.'),
         });
         settings.bind('show-lunar', lunar, 'active', Gio.SettingsBindFlags.DEFAULT);
         group.add(lunar);
         const row = new Adw.ActionRow({
-            title: fa ? 'قلم فارسی' : 'Persian font',
+            title: _('Persian font'),
         });
         const picker = new Gtk.FontDialogButton({
             dialog: new Gtk.FontDialog({title: row.title}),
@@ -59,7 +53,7 @@ export default class JalaliPreferences extends ExtensionPreferences {
         });
         const reset = new Gtk.Button({
             icon_name: 'edit-undo-symbolic',
-            tooltip_text: fa ? 'بازگشت به قلم سیستم' : 'Restore system font',
+            tooltip_text: _('Restore system font'),
             valign: Gtk.Align.CENTER,
         });
         reset.add_css_class('flat');
@@ -67,8 +61,8 @@ export default class JalaliPreferences extends ExtensionPreferences {
         const updateRow = family => {
             reset.sensitive = Boolean(family);
             row.subtitle = family
-                ? (fa ? 'فقط برای متن و ارقام فارسی' : 'Persian text and digits only')
-                : (fa ? 'قلم سیستم' : 'System default');
+                ? _('Persian text and digits only')
+                : _('System default');
         };
         const saved = settings.get_string('persian-font');
         const initial = systemFont.copy();

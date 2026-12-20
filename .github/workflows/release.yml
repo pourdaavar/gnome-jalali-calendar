@@ -6,6 +6,9 @@ on:
     paths:
       - extension.js
       - calendar.js
+      - calendarView.js
+      - panelClock.js
+      - po/*.po
       - prefs.js
       - metadata.json
       - stylesheet.css
